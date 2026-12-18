@@ -1,0 +1,53 @@
+package com.example.tracker.model
+
+import java.time.LocalDate
+
+enum class CalendarMode {
+    GRADIENT,
+    BINARY
+}
+
+enum class TrackerPolarity {
+    /** A POSITIVE response is the event whose recency is being visualized. */
+    POSITIVE,
+
+    /** A NEGATIVE response is the event whose recency is being visualized. */
+    NEGATIVE
+}
+
+enum class Response {
+    POSITIVE,
+    NEGATIVE
+}
+
+enum class CalendarRange(val label: String) {
+    YEAR_TO_DATE("Year to date"),
+    MONTH_TO_DATE("Month to date"),
+    PREVIOUS_MONTH("Previous month"),
+    PREVIOUS_YEAR("Previous year")
+}
+
+data class Tracker(
+    val id: Long,
+    val name: String,
+    val positiveText: String,
+    val negativeText: String,
+    val mode: CalendarMode,
+    val polarity: TrackerPolarity,
+    val createdOn: LocalDate,
+    val displayOrder: Int,
+    val notificationEnabled: Boolean,
+    val notificationHour: Int,
+    val notificationMinute: Int,
+    val threshold1Days: Int,
+    val threshold2Days: Int,
+    val threshold3Days: Int,
+    val binaryThresholdDays: Int
+) {
+    /** The response that resets the days-since counter. */
+    val trackedResponse: Response
+        get() = when (polarity) {
+            TrackerPolarity.POSITIVE -> Response.POSITIVE
+            TrackerPolarity.NEGATIVE -> Response.NEGATIVE
+        }
+}
