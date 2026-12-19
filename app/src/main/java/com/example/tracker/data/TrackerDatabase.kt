@@ -4,12 +4,14 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Database(
     entities = [TrackerEntity::class, DailyResponseEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class TrackerDatabase : RoomDatabase() {
@@ -30,13 +32,23 @@ abstract class TrackerDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: TrackerDatabase? = null
 
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "ALTER TABLE `trackers` ADD COLUMN `daysSinceText` TEXT NOT NULL DEFAULT 'last tracked response'"
+                )
+            }
+        }
+
         fun getInstance(context: Context): TrackerDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     TrackerDatabase::class.java,
                     "tracker-database"
-                ).build().also { INSTANCE = it }
+                )
+                    .addMigrations(MIGRATION_1_2)
+                    .build().also { INSTANCE = it }
             }
     }
 }

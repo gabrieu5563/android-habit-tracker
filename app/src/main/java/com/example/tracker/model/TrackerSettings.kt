@@ -13,7 +13,8 @@ data class TrackerSettings(
     val threshold1Days: Int,
     val threshold2Days: Int,
     val threshold3Days: Int,
-    val binaryThresholdDays: Int
+    val binaryThresholdDays: Int,
+    val daysSinceText: String = Tracker.DEFAULT_DAYS_SINCE_TEXT
 )
 
 fun Tracker.toSettings(): TrackerSettings = TrackerSettings(
@@ -28,5 +29,6 @@ fun Tracker.toSettings(): TrackerSettings = TrackerSettings(
     threshold1Days = threshold1Days,
     threshold2Days = threshold2Days,
     threshold3Days = threshold3Days,
-    binaryThresholdDays = binaryThresholdDays
+    binaryThresholdDays = binaryThresholdDays,
+    daysSinceText = daysSinceText.ifBlank { Tracker.DEFAULT_DAYS_SINCE_TEXT }
 )

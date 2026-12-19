@@ -1,5 +1,6 @@
 package com.example.tracker.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.example.tracker.model.CalendarMode
@@ -24,7 +25,9 @@ data class TrackerEntity(
     val threshold1Days: Int = 1,
     val threshold2Days: Int = 7,
     val threshold3Days: Int = 30,
-    val binaryThresholdDays: Int = 0
+    val binaryThresholdDays: Int = 0,
+    @ColumnInfo(defaultValue = "'last tracked response'")
+    val daysSinceText: String = "last tracked response"
 )
 
 fun TrackerEntity.toModel(): Tracker = Tracker(
@@ -43,5 +46,6 @@ fun TrackerEntity.toModel(): Tracker = Tracker(
     threshold1Days = threshold1Days,
     threshold2Days = threshold2Days,
     threshold3Days = threshold3Days,
-    binaryThresholdDays = binaryThresholdDays
+    binaryThresholdDays = binaryThresholdDays,
+    daysSinceText = daysSinceText.trim().ifBlank { Tracker.DEFAULT_DAYS_SINCE_TEXT }
 )

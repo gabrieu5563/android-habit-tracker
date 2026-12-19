@@ -13,6 +13,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ import com.example.tracker.model.CalendarRange
 import com.example.tracker.model.DailyResponse
 import com.example.tracker.model.Response
 import com.example.tracker.model.Tracker
+import com.example.tracker.logic.DaysSinceCalculator
 import com.example.tracker.ui.calendar.CalendarGrid
 import com.example.tracker.ui.theme.TrackerColors
 import java.time.LocalDate
@@ -74,6 +76,24 @@ fun TrackerCard(
                 CardControlButton("↓", onMoveDown, enabled = canMoveDown, fontSize = 18)
                 CardControlButton("⋮", onEdit, fontSize = 23)
             }
+
+            val daysSince = DaysSinceCalculator.calculate(
+                tracker = tracker,
+                responses = responses,
+                today = LocalDate.now()
+            )
+            val counterText = tracker.daysSinceText
+                .trim()
+                .ifBlank { Tracker.DEFAULT_DAYS_SINCE_TEXT }
+            val counterLabel = daysSince?.let { count ->
+                val unit = if (count == 1) "day" else "days"
+                "$count $unit since $counterText"
+            } ?: "No matching response recorded yet"
+            Text(
+                text = counterLabel,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp
+            )
 
             if (expanded) {
                 CalendarGrid(

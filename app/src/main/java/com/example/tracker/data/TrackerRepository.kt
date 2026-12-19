@@ -38,6 +38,7 @@ class TrackerRepository(private val database: TrackerDatabase) {
                 threshold2Days = clean.threshold2Days,
                 threshold3Days = clean.threshold3Days,
                 binaryThresholdDays = clean.binaryThresholdDays,
+                daysSinceText = clean.daysSinceText,
                 displayOrder = dao.countTrackers(),
                 createdOnEpochDay = LocalDate.now().toEpochDay()
             )
@@ -60,7 +61,8 @@ class TrackerRepository(private val database: TrackerDatabase) {
                 threshold1Days = clean.threshold1Days,
                 threshold2Days = clean.threshold2Days,
                 threshold3Days = clean.threshold3Days,
-                binaryThresholdDays = clean.binaryThresholdDays
+                binaryThresholdDays = clean.binaryThresholdDays,
+                daysSinceText = clean.daysSinceText
             )
         )
     }
@@ -93,11 +95,15 @@ class TrackerRepository(private val database: TrackerDatabase) {
         val cleanName = name.trim()
         val cleanPositive = positiveText.trim()
         val cleanNegative = negativeText.trim()
-        if (cleanName.isEmpty() || cleanPositive.isEmpty() || cleanNegative.isEmpty()) return null
+        val cleanDaysSinceText = daysSinceText.trim()
+        if (cleanName.isEmpty() || cleanPositive.isEmpty() || cleanNegative.isEmpty() ||
+            cleanDaysSinceText.isEmpty()
+        ) return null
         return copy(
             name = cleanName,
             positiveText = cleanPositive,
             negativeText = cleanNegative,
+            daysSinceText = cleanDaysSinceText,
             notificationHour = notificationHour.coerceIn(0, 23),
             notificationMinute = notificationMinute.coerceIn(0, 59),
             threshold1Days = threshold1Days.coerceAtLeast(0),

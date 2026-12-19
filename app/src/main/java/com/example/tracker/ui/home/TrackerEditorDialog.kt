@@ -55,6 +55,7 @@ fun TrackerEditorDialog(
     var name by remember(tracker?.id) { mutableStateOf(initial?.name.orEmpty()) }
     var positiveText by remember(tracker?.id) { mutableStateOf(initial?.positiveText ?: "Yes") }
     var negativeText by remember(tracker?.id) { mutableStateOf(initial?.negativeText ?: "No") }
+    var daysSinceText by remember(tracker?.id) { mutableStateOf(initial?.daysSinceText.orEmpty()) }
     var mode by remember(tracker?.id) { mutableStateOf(initial?.mode ?: CalendarMode.GRADIENT) }
     var polarity by remember(tracker?.id) { mutableStateOf(initial?.polarity ?: TrackerPolarity.NEGATIVE) }
     var notificationEnabled by remember(tracker?.id) { mutableStateOf(initial?.notificationEnabled ?: true) }
@@ -71,7 +72,7 @@ fun TrackerEditorDialog(
     val numericValuesValid = t1 != null && t2 != null && t3 != null &&
         t1 >= 0 && t2 >= t1 && t3 >= t2
     val canSave = name.isNotBlank() && positiveText.isNotBlank() &&
-        negativeText.isNotBlank() && numericValuesValid
+        negativeText.isNotBlank() && daysSinceText.isNotBlank() && numericValuesValid
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -103,6 +104,17 @@ fun TrackerEditorDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
+                OutlinedTextField(
+                    value = daysSinceText,
+                    onValueChange = { daysSinceText = it },
+                    label = { Text("Text after ‘days since’") },
+                    supportingText = {
+                        Text("For example, ‘last cigarette’ displays as ‘4 days since last cigarette’.")
+                    },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Calendar color mode", style = MaterialTheme.typography.titleSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -120,9 +132,9 @@ fun TrackerEditorDialog(
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Tracked response", style = MaterialTheme.typography.titleSmall)
+                    Text("Count since last response", style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "This response resets the days-since counter. The opposite response does not reset it.",
+                        "Choose whether the calendar and the days-since counter reset on the positive or negative response.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -239,7 +251,8 @@ fun TrackerEditorDialog(
                             threshold1Days = t1 ?: 1,
                             threshold2Days = t2 ?: 7,
                             threshold3Days = t3 ?: 30,
-                            binaryThresholdDays = 0
+                            binaryThresholdDays = 0,
+                            daysSinceText = daysSinceText.trim()
                         )
                     )
                 },

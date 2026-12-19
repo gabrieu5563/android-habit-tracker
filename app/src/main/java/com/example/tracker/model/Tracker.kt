@@ -42,8 +42,14 @@ data class Tracker(
     val threshold1Days: Int,
     val threshold2Days: Int,
     val threshold3Days: Int,
-    val binaryThresholdDays: Int
+    val binaryThresholdDays: Int,
+    /** User-provided phrase shown after "days since" on the tracker card. */
+    val daysSinceText: String = DEFAULT_DAYS_SINCE_TEXT
 ) {
+    companion object {
+        const val DEFAULT_DAYS_SINCE_TEXT = "last tracked response"
+    }
+
     /** The response that resets the days-since counter. */
     val trackedResponse: Response
         get() = when (polarity) {
