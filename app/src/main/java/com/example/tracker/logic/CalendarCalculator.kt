@@ -39,10 +39,10 @@ object CalendarCalculator {
      * Calculate colour buckets for dates with an explicit saved response.
      * Unanswered dates remain null/grey and do not reset the tracked-event clock.
      *
-     * Historical responses can be entered after a tracker is created, so the
-     * visible range must not be truncated at tracker.createdOn. When a saved
-     * response predates tracker creation, use that earliest response as the
-     * effective start of the tracked history. Otherwise, use tracker.createdOn.
+     * Historical responses can be entered before a tracker is created. The
+     * visible range is therefore not truncated at tracker.createdOn. Only an
+     * actual response matching tracker.trackedResponse resets the event clock;
+     * tracker creation itself is not treated as a tracked event.
      */
     fun calculate(
         tracker: Tracker,
@@ -57,22 +57,16 @@ object CalendarCalculator {
         val start = range.start
         val result = mutableListOf<CalendarDayState>()
 
-        // If the user backfilled history before creating this tracker, that
-        // earliest entry becomes the start of its timeline. This keeps those
-        // entries visible and gives later responses a stable day-count origin.
-        val effectiveStartDate = minOf(
-            tracker.createdOn,
-            responseByDate.keys.minOrNull() ?: tracker.createdOn
-        )
-
-        // A selected month/year must still remember an event before the visible range.
-        // Otherwise the first visible answered days would incorrectly restart at the range boundary.
+        // A selected month/year must remember the latest tracked event before the
+        // visible range. Do not substitute tracker.createdOn when there has never
+        // been a tracked event: creation is not itself a response. Treating it as
+        // one made every first answer look like a just-reset event (red in the
+        // default NEGATIVE polarity), even when the answer was the opposite choice.
         var lastTrackedDate = responseByDate.values
             .asSequence()
             .filter { it.date.isBefore(start) && it.response == tracker.trackedResponse }
             .maxByOrNull { it.date }
             ?.date
-            ?: effectiveStartDate
         var date = start
         while (!date.isAfter(range.endInclusive)) {
             val response = responseByDate[date]?.response
@@ -88,12 +82,20 @@ object CalendarCalculator {
                     bucketIndex = null
                 )
             } else {
-                val daysSince = ChronoUnit.DAYS.between(lastTrackedDate, date).toInt().coerceAtLeast(0)
+                // When there has never been a matching event, its age is undefined.
+                // Use the stale/no-event bucket without pretending tracker creation
+                // was a tracked response. This gives NEGATIVE polarity its clear
+                // color and POSITIVE polarity its stale color.
+                val daysSince = lastTrackedDate?.let {
+                    ChronoUnit.DAYS.between(it, date).toInt().coerceAtLeast(0)
+                }
+                val bucket = daysSince?.let { bucketFor(tracker, it) }
+                    ?: bucketForNoTrackedEvent(tracker)
                 result += CalendarDayState(
                     date = date,
                     response = response,
                     daysSinceTrackedResponse = daysSince,
-                    bucketIndex = bucketFor(tracker, daysSince)
+                    bucketIndex = bucket
                 )
             }
             date = date.plusDays(1)
@@ -112,6 +114,11 @@ object CalendarCalculator {
             weekStart = weekStart.plusWeeks(1)
         }
         return weeks
+    }
+
+    private fun bucketForNoTrackedEvent(tracker: Tracker): Int = when (tracker.mode) {
+        CalendarMode.BINARY -> 1
+        CalendarMode.GRADIENT -> 4
     }
 
     private fun bucketFor(tracker: Tracker, daysSince: Int): Int = when (tracker.mode) {

@@ -24,7 +24,7 @@ data class TrackerEntity(
     val threshold1Days: Int = 1,
     val threshold2Days: Int = 7,
     val threshold3Days: Int = 30,
-    val binaryThresholdDays: Int = 7
+    val binaryThresholdDays: Int = 0
 )
 
 fun TrackerEntity.toModel(): Tracker = Tracker(

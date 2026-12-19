@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Database(
     entities = [TrackerEntity::class, DailyResponseEntity::class],
@@ -12,6 +14,17 @@ import androidx.room.RoomDatabase
 )
 abstract class TrackerDatabase : RoomDatabase() {
     abstract fun trackerDao(): TrackerDao
+
+    /** Reclaims free SQLite pages after a tracker and its cascading response rows are deleted. */
+    suspend fun compactAfterTrackerDeletion() = withContext(Dispatchers.IO) {
+        runCatching {
+            openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { }
+        }
+        runCatching {
+            openHelper.writableDatabase.execSQL("VACUUM")
+        }
+        Unit
+    }
 
     companion object {
         @Volatile

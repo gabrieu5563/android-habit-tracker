@@ -33,6 +33,7 @@ fun TrackerCard(
     responses: List<DailyResponse>,
     onRecordResponse: (LocalDate, Response) -> Unit,
     onClearResponse: (LocalDate) -> Unit,
+    onEdit: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
     canMoveUp: Boolean,
@@ -55,15 +56,18 @@ fun TrackerCard(
                     Text(if (expanded) "▾  ${tracker.name}" else "▸  ${tracker.name}")
                 }
                 Row {
+                    TextButton(onClick = onEdit, contentPadding = PaddingValues(horizontal = 6.dp)) {
+                        Text("Options")
+                    }
                     TextButton(
                         onClick = onMoveUp,
                         enabled = canMoveUp,
-                        contentPadding = PaddingValues(horizontal = 8.dp)
+                        contentPadding = PaddingValues(horizontal = 6.dp)
                     ) { Text("↑", fontSize = 20.sp) }
                     TextButton(
                         onClick = onMoveDown,
                         enabled = canMoveDown,
-                        contentPadding = PaddingValues(horizontal = 8.dp)
+                        contentPadding = PaddingValues(horizontal = 6.dp)
                     ) { Text("↓", fontSize = 20.sp) }
                 }
             }
