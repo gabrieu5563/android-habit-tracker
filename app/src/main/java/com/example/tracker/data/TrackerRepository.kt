@@ -1,5 +1,6 @@
 package com.example.tracker.data
 
+import com.example.tracker.model.CalendarMode
 import com.example.tracker.model.DailyResponse
 import com.example.tracker.model.TrackerWithResponses
 import com.example.tracker.model.Response
@@ -20,12 +21,23 @@ class TrackerRepository(private val dao: TrackerDao) {
             }
         }
 
-    suspend fun createTracker(name: String) {
+    suspend fun createTracker(
+        name: String,
+        positiveText: String,
+        negativeText: String,
+        mode: CalendarMode
+    ) {
         val cleanName = name.trim()
-        if (cleanName.isEmpty()) return
+        val cleanPositiveText = positiveText.trim()
+        val cleanNegativeText = negativeText.trim()
+        if (cleanName.isEmpty() || cleanPositiveText.isEmpty() || cleanNegativeText.isEmpty()) return
+
         dao.insertTracker(
             TrackerEntity(
                 name = cleanName,
+                positiveText = cleanPositiveText,
+                negativeText = cleanNegativeText,
+                mode = mode.name,
                 displayOrder = dao.countTrackers(),
                 createdOnEpochDay = LocalDate.now().toEpochDay()
             )

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.tracker.data.TrackerRepository
+import com.example.tracker.model.CalendarMode
 import com.example.tracker.model.Response
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -17,8 +18,15 @@ class TrackerViewModel(private val repository: TrackerRepository) : ViewModel() 
         initialValue = emptyList()
     )
 
-    fun createTracker(name: String) {
-        viewModelScope.launch { repository.createTracker(name) }
+    fun createTracker(
+        name: String,
+        positiveText: String,
+        negativeText: String,
+        mode: CalendarMode
+    ) {
+        viewModelScope.launch {
+            repository.createTracker(name, positiveText, negativeText, mode)
+        }
     }
 
     fun recordResponse(trackerId: Long, date: LocalDate, response: Response) {
