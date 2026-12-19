@@ -29,6 +29,10 @@ class TrackerViewModel(private val repository: TrackerRepository) : ViewModel() 
         viewModelScope.launch { repository.clearResponse(trackerId, date) }
     }
 
+    fun reorderTrackers(orderedIds: List<Long>) {
+        viewModelScope.launch { repository.reorderTrackers(orderedIds) }
+    }
+
     class Factory(private val repository: TrackerRepository) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {

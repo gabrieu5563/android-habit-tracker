@@ -2,24 +2,24 @@ package com.example.tracker.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.tracker.model.CalendarRange
 import com.example.tracker.model.DailyResponse
 import com.example.tracker.model.Response
@@ -33,32 +33,38 @@ fun TrackerCard(
     responses: List<DailyResponse>,
     onRecordResponse: (LocalDate, Response) -> Unit,
     onClearResponse: (LocalDate) -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
     modifier: Modifier = Modifier
 ) {
-    var expanded by remember(tracker.id) { mutableStateOf(true) }
-    var range by remember(tracker.id) { mutableStateOf(CalendarRange.YEAR_TO_DATE) }
-    var rangeMenuOpen by remember { mutableStateOf(false) }
-    var selectedDate by remember { mutableStateOf<LocalDate?>(null) }
+    var expanded by rememberSaveable(tracker.id) { mutableStateOf(true) }
+    var rangeIndex by rememberSaveable(tracker.id) { mutableStateOf(CalendarRange.YEAR_TO_DATE.ordinal) }
+    var selectedDate by rememberSaveable { mutableStateOf<String?>(null) }
+    val range = CalendarRange.entries[rangeIndex]
+    val selectedLocalDate = selectedDate?.let(LocalDate::parse)
 
     Card(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { expanded = !expanded }) {
+                TextButton(
+                    onClick = { expanded = !expanded },
+                    contentPadding = PaddingValues(horizontal = 4.dp)
+                ) {
                     Text(if (expanded) "▾  ${tracker.name}" else "▸  ${tracker.name}")
                 }
-                Column {
-                    OutlinedButton(onClick = { rangeMenuOpen = true }) { Text(range.label) }
-                    DropdownMenu(expanded = rangeMenuOpen, onDismissRequest = { rangeMenuOpen = false }) {
-                        CalendarRange.entries.forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text(option.label) },
-                                onClick = {
-                                    range = option
-                                    rangeMenuOpen = false
-                                }
-                            )
-                        }
-                    }
+                Row {
+                    TextButton(
+                        onClick = onMoveUp,
+                        enabled = canMoveUp,
+                        contentPadding = PaddingValues(horizontal = 8.dp)
+                    ) { Text("↑", fontSize = 20.sp) }
+                    TextButton(
+                        onClick = onMoveDown,
+                        enabled = canMoveDown,
+                        contentPadding = PaddingValues(horizontal = 8.dp)
+                    ) { Text("↓", fontSize = 20.sp) }
                 }
             }
 
@@ -67,17 +73,36 @@ fun TrackerCard(
                     tracker = tracker,
                     responses = responses,
                     range = range,
-                    onDayClick = { selectedDate = it }
+                    onDayClick = { selectedDate = it.toString() }
                 )
-                Text(
-                    text = "Grey = no response. Tap a day to add or edit its response.",
-                    modifier = Modifier.padding(top = 2.dp),
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    CalendarRange.entries.forEachIndexed { index, option ->
+                        OutlinedButton(
+                            onClick = { rangeIndex = index },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 1.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = when (option) {
+                                    CalendarRange.YEAR_TO_DATE -> "YTD"
+                                    CalendarRange.MONTH_TO_DATE -> "MTD"
+                                    CalendarRange.PREVIOUS_MONTH -> "Prev mo."
+                                    CalendarRange.PREVIOUS_YEAR -> "Prev yr."
+                                },
+                                fontSize = 10.sp,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 
-    selectedDate?.let { date ->
+    selectedLocalDate?.let { date ->
         val existing = responses.firstOrNull { it.date == date }
         AlertDialog(
             onDismissRequest = { selectedDate = null },

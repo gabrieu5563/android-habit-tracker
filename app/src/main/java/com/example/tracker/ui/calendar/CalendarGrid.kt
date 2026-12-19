@@ -1,18 +1,17 @@
 package com.example.tracker.ui.calendar
 
-import android.graphics.Color as AndroidColor
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,18 +31,10 @@ import com.example.tracker.model.CalendarRange
 import com.example.tracker.model.DailyResponse
 import com.example.tracker.model.Tracker
 import com.example.tracker.model.TrackerPolarity
-import java.time.LocalDate
+import com.example.tracker.ui.theme.TrackerColors
 import java.time.format.TextStyle
 import java.util.Locale
-
-private val negativeGradient = listOf(
-    "#D94B4B", // event today
-    "#E78B38",
-    "#E5C94A",
-    "#67A66D",
-    "#286442"  // event more than the final threshold ago
-)
-private val negativeBinary = listOf("#D94B4B", "#67A66D")
+import java.time.LocalDate
 
 @Composable
 fun CalendarGrid(
@@ -58,57 +49,74 @@ fun CalendarGrid(
         CalendarCalculator.calculate(tracker, responses, dateRange).associateBy { it.date }
     }
     val weeks = remember(dateRange) { CalendarCalculator.weeksForRange(dateRange) }
-    val scrollState: ScrollState = rememberScrollState()
-    val weekdayLabels = listOf("Mon", "", "Wed", "", "Fri", "", "Sun")
+    val weekdayLabels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
-    Row(modifier = modifier, verticalAlignment = Alignment.Top) {
-        Column(
-            modifier = Modifier.padding(top = 22.dp, end = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            weekdayLabels.forEach { label ->
-                Box(modifier = Modifier.size(width = 25.dp, height = 13.dp), contentAlignment = Alignment.CenterStart) {
-                    Text(label, fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val labelWidth = 30.dp
+        val spacing = ((weeks.size - 1) * 2).dp
+        val cellWidth = ((maxWidth - labelWidth - spacing) / weeks.size).coerceAtLeast(3.dp)
+
+        Row(verticalAlignment = Alignment.Top) {
+            Column(
+                modifier = Modifier
+                    .width(labelWidth)
+                    .padding(end = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Spacer(Modifier.height(18.dp))
+                weekdayLabels.forEach { label ->
+                    Box(
+                        modifier = Modifier.height(12.dp).fillMaxWidth(),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        Text(
+                            text = label,
+                            fontSize = 8.sp,
+                            maxLines = 1,
+                            softWrap = false,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
-        }
 
-        Row(
-            modifier = Modifier.horizontalScroll(scrollState),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            weeks.forEach { week ->
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val monthStart = week.firstOrNull { it.dayOfMonth == 1 }
-                    Box(modifier = Modifier.size(width = 13.dp, height = 18.dp), contentAlignment = Alignment.BottomStart) {
-                        if (monthStart != null) {
-                            Text(
-                                monthStart.month.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
-                                fontSize = 9.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                weeks.forEach { week ->
+                    Column(
+                        modifier = Modifier.width(cellWidth),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        val monthStart = week.firstOrNull { it.dayOfMonth == 1 }
+                        Box(
+                            modifier = Modifier.height(18.dp).fillMaxWidth(),
+                            contentAlignment = Alignment.BottomCenter
+                        ) {
+                            if (monthStart != null) {
+                                Text(
+                                    text = monthStart.month.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
+                                    fontSize = 7.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+
+                        week.forEach { date ->
+                            val isInRange = !date.isBefore(dateRange.start) && !date.isAfter(dateRange.endInclusive)
+                            val state = states[date]
+                            val cellColor = if (isInRange) colorForState(tracker, state) else Color.Transparent
+                            Box(
+                                modifier = Modifier
+                                    .height(12.dp)
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(cellColor)
+                                    .then(
+                                        if (isInRange) Modifier.clickable { onDayClick(date) } else Modifier
+                                    )
                             )
                         }
-                    }
-                    week.forEach { date ->
-                        val isInRange = !date.isBefore(dateRange.start) && !date.isAfter(dateRange.endInclusive)
-                        val isAfterCreation = !date.isBefore(tracker.createdOn)
-                        val state = states[date]
-                        val cellColor = if (!isInRange || !isAfterCreation) {
-                            Color.Transparent
-                        } else {
-                            colorForState(tracker, state)
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(13.dp)
-                                .clip(RoundedCornerShape(2.dp))
-                                .background(cellColor)
-                                .then(
-                                    if (isInRange && isAfterCreation) Modifier.clickable { onDayClick(date) }
-                                    else Modifier
-                                )
-                        )
                     }
                 }
             }
@@ -119,10 +127,14 @@ fun CalendarGrid(
 @Composable
 private fun colorForState(tracker: Tracker, state: CalendarDayState?): Color {
     if (state?.isAnswered != true || state.bucketIndex == null) {
-        return MaterialTheme.colorScheme.surfaceVariant
+        return TrackerColors.calendarEmpty
     }
 
-    val palette = if (tracker.mode == CalendarMode.BINARY) negativeBinary else negativeGradient
+    val palette = if (tracker.mode == CalendarMode.BINARY) {
+        TrackerColors.calendarBinary
+    } else {
+        TrackerColors.calendarGradient
+    }
     val normalIndex = if (tracker.mode == CalendarMode.BINARY) {
         state.bucketIndex.coerceIn(0, 1)
     } else {
@@ -133,5 +145,5 @@ private fun colorForState(tracker: Tracker, state: CalendarDayState?): Color {
     } else {
         normalIndex
     }
-    return Color(AndroidColor.parseColor(palette[paletteIndex]))
+    return palette[paletteIndex]
 }

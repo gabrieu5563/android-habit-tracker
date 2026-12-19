@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -31,7 +30,8 @@ fun HomeScreen(
     trackers: List<TrackerWithResponses>,
     onCreateTracker: (String) -> Unit,
     onRecordResponse: (Long, LocalDate, Response) -> Unit,
-    onClearResponse: (Long, LocalDate) -> Unit
+    onClearResponse: (Long, LocalDate) -> Unit,
+    onReorderTrackers: (List<Long>) -> Unit
 ) {
     var showCreateDialog by remember { mutableStateOf(false) }
 
@@ -56,13 +56,30 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(trackers, key = { it.tracker.id }) { item ->
+                        val index = trackers.indexOfFirst { it.tracker.id == item.tracker.id }
                         TrackerCard(
                             tracker = item.tracker,
                             responses = item.responses,
                             onRecordResponse = { date, response ->
                                 onRecordResponse(item.tracker.id, date, response)
                             },
-                            onClearResponse = { date -> onClearResponse(item.tracker.id, date) }
+                            onClearResponse = { date -> onClearResponse(item.tracker.id, date) },
+                            onMoveUp = {
+                                if (index > 0) {
+                                    onReorderTrackers(trackers.map { it.tracker.id }.toMutableList().apply {
+                                        add(index - 1, removeAt(index))
+                                    })
+                                }
+                            },
+                            onMoveDown = {
+                                if (index < trackers.lastIndex) {
+                                    onReorderTrackers(trackers.map { it.tracker.id }.toMutableList().apply {
+                                        add(index + 1, removeAt(index))
+                                    })
+                                }
+                            },
+                            canMoveUp = index > 0,
+                            canMoveDown = index < trackers.lastIndex
                         )
                     }
                 }
