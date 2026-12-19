@@ -118,11 +118,11 @@ class CalendarCalculatorTest {
     }
 
     @Test
-    fun `binary mode turns green after the configured number of days without a negative tracked response`() {
+    fun `binary mode changes after day zero without another negative tracked response`() {
         val binaryTracker = tracker.copy(
             mode = CalendarMode.BINARY,
             polarity = TrackerPolarity.NEGATIVE,
-            binaryThresholdDays = 1
+            binaryThresholdDays = 0
         )
         val date0 = createdOn
         val date1 = createdOn.plusDays(1)
@@ -140,7 +140,7 @@ class CalendarCalculatorTest {
         ).associateBy { it.date }
 
         assertEquals(0, states.getValue(date0).bucketIndex)
-        assertEquals(0, states.getValue(date1).bucketIndex)
+        assertEquals(1, states.getValue(date1).bucketIndex)
         assertEquals(1, states.getValue(date2).bucketIndex)
     }
 

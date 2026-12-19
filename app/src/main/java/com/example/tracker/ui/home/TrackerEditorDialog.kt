@@ -1,13 +1,11 @@
 package com.example.tracker.ui.home
 
-import android.app.TimePickerDialog
 import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +23,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,8 +41,8 @@ import com.example.tracker.model.Tracker
 import com.example.tracker.model.TrackerPolarity
 import com.example.tracker.model.TrackerSettings
 import com.example.tracker.model.toSettings
-import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrackerEditorDialog(
     tracker: Tracker?,
@@ -62,18 +63,13 @@ fun TrackerEditorDialog(
     var threshold1 by remember(tracker?.id) { mutableStateOf((initial?.threshold1Days ?: 1).toString()) }
     var threshold2 by remember(tracker?.id) { mutableStateOf((initial?.threshold2Days ?: 7).toString()) }
     var threshold3 by remember(tracker?.id) { mutableStateOf((initial?.threshold3Days ?: 30).toString()) }
-    var binaryThreshold by remember(tracker?.id) { mutableStateOf((initial?.binaryThresholdDays ?: 0).toString()) }
     var confirmDelete by remember(tracker?.id) { mutableStateOf(false) }
 
     val t1 = threshold1.toIntOrNull()
     val t2 = threshold2.toIntOrNull()
     val t3 = threshold3.toIntOrNull()
-    val binaryDays = binaryThreshold.toIntOrNull()
-    val numericValuesValid = if (mode == CalendarMode.GRADIENT) {
-        t1 != null && t2 != null && t3 != null && t1 >= 0 && t2 >= t1 && t3 >= t2
-    } else {
-        binaryDays != null && binaryDays >= 0
-    }
+    val numericValuesValid = t1 != null && t2 != null && t3 != null &&
+        t1 >= 0 && t2 >= t1 && t3 >= t2
     val canSave = name.isNotBlank() && positiveText.isNotBlank() &&
         negativeText.isNotBlank() && numericValuesValid
 
@@ -144,24 +140,7 @@ fun TrackerEditorDialog(
                     }
                 }
 
-                if (mode == CalendarMode.BINARY) {
-                    OutlinedTextField(
-                        value = binaryThreshold,
-                        onValueChange = { binaryThreshold = it.filter(Char::isDigit).take(4) },
-                        label = { Text("Binary transition threshold (days)") },
-                        supportingText = {
-                            Text(if (polarity == TrackerPolarity.NEGATIVE) {
-                                "A recent ${negativeText.ifBlank { "negative response" }} is red. Green begins after this many elapsed days without another one."
-                            } else {
-                                "A recent ${positiveText.ifBlank { "positive response" }} is green. Red begins after this many elapsed days without another one."
-                            })
-                        },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        isError = !numericValuesValid,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                } else {
+                if (mode == CalendarMode.GRADIENT) {
                     Text("Gradient thresholds (days)", style = MaterialTheme.typography.titleSmall)
                     OutlinedTextField(
                         value = threshold1,
@@ -209,22 +188,36 @@ fun TrackerEditorDialog(
                     Switch(checked = notificationEnabled, onCheckedChange = { notificationEnabled = it })
                 }
                 if (notificationEnabled) {
+                    var showTimePicker by remember(tracker?.id) { mutableStateOf(false) }
                     OutlinedButton(
-                        onClick = {
-                            TimePickerDialog(
-                                context,
-                                { _, hour, minute ->
-                                    notificationHour = hour
-                                    notificationMinute = minute
-                                },
-                                notificationHour,
-                                notificationMinute,
-                                DateFormat.is24HourFormat(context)
-                            ).show()
-                        },
+                        onClick = { showTimePicker = true },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Reminder time: ${String.format(Locale.getDefault(), "%02d:%02d", notificationHour, notificationMinute)}")
+                        Text("Reminder time: %02d:%02d".format(notificationHour, notificationMinute))
+                    }
+                    if (showTimePicker) {
+                        val timeState = rememberTimePickerState(
+                            initialHour = notificationHour,
+                            initialMinute = notificationMinute,
+                            is24Hour = true
+                        )
+                        AlertDialog(
+                            onDismissRequest = { showTimePicker = false },
+                            title = { Text("Choose reminder time") },
+                            text = {
+                                TimePicker(state = timeState)
+                            },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    notificationHour = timeState.hour
+                                    notificationMinute = timeState.minute
+                                    showTimePicker = false
+                                }) { Text("Set time") }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
+                            }
+                        )
                     }
                     ExactAlarmAccessHint(context = context)
                 }
@@ -246,7 +239,7 @@ fun TrackerEditorDialog(
                             threshold1Days = t1 ?: 1,
                             threshold2Days = t2 ?: 7,
                             threshold3Days = t3 ?: 30,
-                            binaryThresholdDays = binaryDays ?: 0
+                            binaryThresholdDays = 0
                         )
                     )
                 },

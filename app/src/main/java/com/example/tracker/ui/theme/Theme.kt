@@ -12,7 +12,8 @@ private val TrackerDarkColorScheme = darkColorScheme(
     surface = TrackerColors.surface,
     surfaceVariant = TrackerColors.surfaceVariant,
     onSurface = TrackerColors.onSurface,
-    onSurfaceVariant = TrackerColors.onSurfaceVariant
+    onSurfaceVariant = TrackerColors.onSurfaceVariant,
+    error = TrackerColors.error
 )
 
 @Composable

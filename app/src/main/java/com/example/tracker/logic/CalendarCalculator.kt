@@ -122,7 +122,7 @@ object CalendarCalculator {
     }
 
     private fun bucketFor(tracker: Tracker, daysSince: Int): Int = when (tracker.mode) {
-        CalendarMode.BINARY -> if (daysSince <= tracker.binaryThresholdDays.coerceAtLeast(0)) 0 else 1
+        CalendarMode.BINARY -> if (daysSince == 0) 0 else 1
         CalendarMode.GRADIENT -> when {
             daysSince <= 0 -> 0
             daysSince <= tracker.threshold1Days.coerceAtLeast(0) -> 1

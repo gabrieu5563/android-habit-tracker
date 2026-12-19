@@ -103,7 +103,8 @@ class TrackerRepository(private val database: TrackerDatabase) {
             threshold1Days = threshold1Days.coerceAtLeast(0),
             threshold2Days = threshold2Days.coerceAtLeast(threshold1Days),
             threshold3Days = threshold3Days.coerceAtLeast(threshold2Days),
-            binaryThresholdDays = binaryThresholdDays.coerceAtLeast(0)
+            // Binary mode always changes state immediately after day zero; no user threshold.
+            binaryThresholdDays = 0
         )
     }
 }
