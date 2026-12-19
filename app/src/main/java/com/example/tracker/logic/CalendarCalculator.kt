@@ -36,9 +36,13 @@ object CalendarCalculator {
         }
 
     /**
-     * Calculate colour buckets only for dates with an explicit saved response.
+     * Calculate colour buckets for dates with an explicit saved response.
      * Unanswered dates remain null/grey and do not reset the tracked-event clock.
-     * The counter starts at tracker.createdOn until the first matching response.
+     *
+     * Historical responses can be entered after a tracker is created, so the
+     * visible range must not be truncated at tracker.createdOn. When a saved
+     * response predates tracker creation, use that earliest response as the
+     * effective start of the tracked history. Otherwise, use tracker.createdOn.
      */
     fun calculate(
         tracker: Tracker,
@@ -50,18 +54,25 @@ object CalendarCalculator {
             .filter { it.trackerId == tracker.id }
             .associateBy { it.date }
 
-        val start = maxOf(range.start, tracker.createdOn)
-        if (start.isAfter(range.endInclusive)) return emptyList()
-
+        val start = range.start
         val result = mutableListOf<CalendarDayState>()
+
+        // If the user backfilled history before creating this tracker, that
+        // earliest entry becomes the start of its timeline. This keeps those
+        // entries visible and gives later responses a stable day-count origin.
+        val effectiveStartDate = minOf(
+            tracker.createdOn,
+            responseByDate.keys.minOrNull() ?: tracker.createdOn
+        )
+
         // A selected month/year must still remember an event before the visible range.
-        // Otherwise the first visible answered days would incorrectly restart at tracker creation.
+        // Otherwise the first visible answered days would incorrectly restart at the range boundary.
         var lastTrackedDate = responseByDate.values
             .asSequence()
             .filter { it.date.isBefore(start) && it.response == tracker.trackedResponse }
             .maxByOrNull { it.date }
             ?.date
-            ?: tracker.createdOn
+            ?: effectiveStartDate
         var date = start
         while (!date.isAfter(range.endInclusive)) {
             val response = responseByDate[date]?.response
