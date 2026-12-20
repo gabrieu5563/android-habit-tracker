@@ -16,20 +16,21 @@ class TrackerViewModel(
     private val repository: TrackerRepository,
     private val notificationScheduler: TrackerNotificationScheduler
 ) : ViewModel() {
+    /**
+     * Null means the first database emission has not arrived yet.
+     * An empty list after that is a real empty state.
+     */
     val trackers = repository.observeTrackersWithResponses().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = emptyList()
+        initialValue = null
     )
 
     fun createTracker(settings: TrackerSettings) {
         viewModelScope.launch {
             val id = repository.createTracker(settings)
-            if (id >= 0L) {
-                if (settings.notificationEnabled) {
-                    // The repository insert is complete; fetch the persisted entity for scheduling.
-                    notificationScheduler.scheduleEnabledTracker(id)
-                }
+            if (id >= 0L && settings.notificationEnabled) {
+                notificationScheduler.scheduleEnabledTracker(id)
             }
         }
     }

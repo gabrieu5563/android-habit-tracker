@@ -8,10 +8,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.lifecycleScope
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.tracker.data.TrackerDatabase
 import com.example.tracker.data.TrackerRepository
 import com.example.tracker.notifications.TrackerNotificationPublisher
@@ -55,7 +55,8 @@ class MainActivity : ComponentActivity() {
             TrackerTheme {
                 val trackers by viewModel.trackers.collectAsState()
                 HomeScreen(
-                    trackers = trackers,
+                    trackers = trackers.orEmpty(),
+                    isLoading = trackers == null,
                     onCreateTracker = viewModel::createTracker,
                     onUpdateTracker = viewModel::updateTracker,
                     onDeleteTracker = viewModel::deleteTracker,
