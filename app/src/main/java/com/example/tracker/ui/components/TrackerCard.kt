@@ -15,7 +15,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -111,8 +110,8 @@ fun TrackerCard(
                             label = when (option) {
                                 CalendarRange.YEAR_TO_DATE -> "YTD"
                                 CalendarRange.MONTH_TO_DATE -> "MTD"
-                                CalendarRange.PREVIOUS_MONTH -> "Prev mo."
-                                CalendarRange.PREVIOUS_YEAR -> "Prev yr."
+                                CalendarRange.CURRENT_MONTH -> "Current mo."
+                                CalendarRange.CURRENT_YEAR -> "Current yr."
                             },
                             onClick = { rangeIndex = index },
                             modifier = Modifier.weight(1f),

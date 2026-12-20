@@ -20,11 +20,11 @@ enum class Response {
     NEGATIVE
 }
 
-enum class CalendarRange(val label: String) {
-    YEAR_TO_DATE("Year to date"),
-    MONTH_TO_DATE("Month to date"),
-    PREVIOUS_MONTH("Previous month"),
-    PREVIOUS_YEAR("Previous year")
+enum class CalendarRange {
+    YEAR_TO_DATE,
+    MONTH_TO_DATE,
+    CURRENT_MONTH,
+    CURRENT_YEAR
 }
 
 data class Tracker(

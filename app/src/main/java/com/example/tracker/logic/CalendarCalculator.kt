@@ -23,15 +23,20 @@ data class CalendarDayState(
 object CalendarCalculator {
     fun rangeFor(range: CalendarRange, today: LocalDate = LocalDate.now()): ClosedRange<LocalDate> =
         when (range) {
-            CalendarRange.YEAR_TO_DATE -> LocalDate.of(today.year, 1, 1)..today
-            CalendarRange.MONTH_TO_DATE -> today.withDayOfMonth(1)..today
-            CalendarRange.PREVIOUS_MONTH -> {
-                val first = today.withDayOfMonth(1).minusMonths(1)
+            // YTD is the rolling year ending today, including today.
+            CalendarRange.YEAR_TO_DATE -> today.minusYears(1)..today
+            // MTD is the complete calendar month containing today.
+            CalendarRange.MONTH_TO_DATE -> {
+                val first = today.withDayOfMonth(1)
                 first..first.with(TemporalAdjusters.lastDayOfMonth())
             }
-            CalendarRange.PREVIOUS_YEAR -> {
-                val first = LocalDate.of(today.year - 1, 1, 1)
-                first..LocalDate.of(today.year - 1, 12, 31)
+            CalendarRange.CURRENT_MONTH -> {
+                val first = today.withDayOfMonth(1)
+                first..first.with(TemporalAdjusters.lastDayOfMonth())
+            }
+            CalendarRange.CURRENT_YEAR -> {
+                val first = LocalDate.of(today.year, 1, 1)
+                first..LocalDate.of(today.year, 12, 31)
             }
         }
 
