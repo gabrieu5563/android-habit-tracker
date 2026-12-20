@@ -64,18 +64,22 @@ fun CalendarGrid(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Spacer(Modifier.height(18.dp))
-                weekdayLabels.forEach { label ->
+                weekdayLabels.forEachIndexed { index, label ->
+                    // Show every other weekday to give the labels more breathing room.
                     Box(
                         modifier = Modifier.height(12.dp).fillMaxWidth(),
                         contentAlignment = Alignment.CenterStart
                     ) {
-                        Text(
-                            text = label,
-                            fontSize = 8.sp,
-                            maxLines = 1,
-                            softWrap = false,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        if (index % 2 == 0) {
+                            Text(
+                                text = label,
+                                fontSize = 8.sp,
+                                lineHeight = 10.sp,
+                                maxLines = 1,
+                                softWrap = false,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }

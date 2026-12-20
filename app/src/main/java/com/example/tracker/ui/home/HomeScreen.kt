@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.tracker.model.Response
 import com.example.tracker.model.TrackerSettings
 import com.example.tracker.model.TrackerWithResponses
@@ -44,8 +47,13 @@ fun HomeScreen(
                 onClick = {
                     editingTrackerId = null
                     showEditor = true
-                }
-            ) { Text("Add tracker") }
+                },
+                modifier = Modifier.size(56.dp),
+                shape = CircleShape,
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Text("+", fontSize = 28.sp, lineHeight = 28.sp)
+            }
         }
     ) { innerPadding ->
         Column(
@@ -56,7 +64,7 @@ fun HomeScreen(
         ) {
             Text("Tracker", modifier = Modifier.padding(bottom = 12.dp))
             if (trackers.isEmpty()) {
-                Text("No trackers yet. Use Add tracker to create your first one.")
+                Text("No trackers yet. Tap + to create your first one.")
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
