@@ -15,6 +15,7 @@ import com.example.tracker.MainActivity
 import com.example.tracker.data.TrackerEntity
 import com.example.tracker.model.Response
 import java.time.LocalDate
+import com.example.tracker.R
 
 object TrackerNotificationPublisher {
     fun createChannel(context: Context) {
@@ -44,7 +45,7 @@ object TrackerNotificationPublisher {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = Notification.Builder(context, TrackerNotificationScheduler.CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.icon_mono)
             .setContentTitle(tracker.name)
             .setContentText(
                 if (date == LocalDate.now().minusDays(1)) {
