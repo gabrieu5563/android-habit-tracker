@@ -77,16 +77,11 @@ class TrackerRepository(private val database: TrackerDatabase) {
     }
 
     /**
-     * Records a response and returns the date actually written. Only an entry for the
-     * current day is shifted; explicitly selected historical dates remain unchanged.
+     * Saves a manual calendar edit against the exact date the user selected. The
+     * following-day setting is intentionally applied only when creating reminders.
      */
-    suspend fun recordResponse(trackerId: Long, date: LocalDate, response: Response): LocalDate {
-        val tracker = dao.getTrackerById(trackerId)
-        val savedDate = ResponseDateCalculator.forManualEntry(
-            selectedDate = date,
-            today = LocalDate.now(),
-            respondOnFollowingDay = tracker?.respondOnFollowingDay == true
-        )
+    suspend fun recordResponse(trackerId: Long, date: LocalDate, response: Response) {
+        val savedDate = ResponseDateCalculator.forCalendarEntry(date)
         dao.saveDailyResponse(
             DailyResponseEntity(
                 trackerId = trackerId,
@@ -94,7 +89,15 @@ class TrackerRepository(private val database: TrackerDatabase) {
                 response = response.name
             )
         )
-        return savedDate
+    }
+
+    /** Returns the date targeted by this tracker's currently scheduled daily reminder. */
+    suspend fun currentReminderResponseDate(trackerId: Long, today: LocalDate): LocalDate? {
+        val tracker = dao.getTrackerById(trackerId) ?: return null
+        return ResponseDateCalculator.forDailyReminder(
+            today = today,
+            respondOnFollowingDay = tracker.respondOnFollowingDay
+        )
     }
 
     suspend fun clearResponse(trackerId: Long, date: LocalDate) {

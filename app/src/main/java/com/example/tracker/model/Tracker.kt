@@ -45,7 +45,7 @@ data class Tracker(
     val binaryThresholdDays: Int,
     /** User-provided phrase shown after "days since" on the tracker card. */
     val daysSinceText: String = DEFAULT_DAYS_SINCE_TEXT,
-    /** When enabled, a response entered for today is stored against yesterday. */
+    /** When enabled, daily notification answers are stored against yesterday. */
     val respondOnFollowingDay: Boolean = false
 ) {
     companion object {

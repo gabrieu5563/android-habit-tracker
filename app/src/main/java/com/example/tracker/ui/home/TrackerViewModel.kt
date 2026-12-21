@@ -57,8 +57,12 @@ class TrackerViewModel(
 
     fun recordResponse(trackerId: Long, date: LocalDate, response: Response) {
         viewModelScope.launch {
+            val today = LocalDate.now()
+            val reminderResponseDate = repository.currentReminderResponseDate(trackerId, today)
             repository.recordResponse(trackerId, date, response)
-            if (date == LocalDate.now()) notificationScheduler.cancelVisibleNotification(trackerId)
+            if (date == reminderResponseDate) {
+                notificationScheduler.cancelVisibleNotification(trackerId)
+            }
         }
     }
 

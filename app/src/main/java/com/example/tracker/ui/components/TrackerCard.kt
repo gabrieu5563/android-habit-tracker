@@ -153,19 +153,18 @@ fun TrackerCard(
                             contentColor = TrackerColors.cardButtonContent
                         )
                     ) { Text(tracker.negativeText) }
-                    if (existing != null) {
-                        Button(
-                            onClick = {
-                                onClearResponse(date)
-                                selectedDate = null
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = TrackerColors.cardButtonBackground,
-                                contentColor = TrackerColors.cardButtonContent
-                            )
-                        ) { Text("Clear this day") }
-                    }
+                    Button(
+                        onClick = {
+                            if (existing != null) onClearResponse(date)
+                            selectedDate = null
+                        },
+                        enabled = existing != null,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = TrackerColors.cardButtonBackground,
+                            contentColor = TrackerColors.cardButtonContent
+                        )
+                    ) { Text("Clear this day") }
                 }
             },
             confirmButton = {

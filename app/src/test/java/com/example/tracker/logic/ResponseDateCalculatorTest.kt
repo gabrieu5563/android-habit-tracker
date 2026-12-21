@@ -9,40 +9,10 @@ class ResponseDateCalculatorTest {
     private val yesterday = today.minusDays(1)
 
     @Test
-    fun manualEntryForTodayMovesToYesterdayWhenEnabled() {
-        assertEquals(
-            yesterday,
-            ResponseDateCalculator.forManualEntry(
-                selectedDate = today,
-                today = today,
-                respondOnFollowingDay = true
-            )
-        )
-    }
-
-    @Test
-    fun manualHistoricalEntryKeepsTheSelectedDateWhenEnabled() {
-        val selectedDate = today.minusDays(5)
-        assertEquals(
-            selectedDate,
-            ResponseDateCalculator.forManualEntry(
-                selectedDate = selectedDate,
-                today = today,
-                respondOnFollowingDay = true
-            )
-        )
-    }
-
-    @Test
-    fun manualEntryKeepsTodayWhenSettingIsDisabled() {
-        assertEquals(
-            today,
-            ResponseDateCalculator.forManualEntry(
-                selectedDate = today,
-                today = today,
-                respondOnFollowingDay = false
-            )
-        )
+    fun calendarEntryAlwaysKeepsTheSelectedDate() {
+        assertEquals(today, ResponseDateCalculator.forCalendarEntry(today))
+        assertEquals(yesterday, ResponseDateCalculator.forCalendarEntry(yesterday))
+        assertEquals(today.minusDays(5), ResponseDateCalculator.forCalendarEntry(today.minusDays(5)))
     }
 
     @Test
