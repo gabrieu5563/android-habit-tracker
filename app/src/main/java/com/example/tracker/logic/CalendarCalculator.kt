@@ -25,11 +25,8 @@ object CalendarCalculator {
         when (range) {
             // YTD is the rolling year ending today, including today.
             CalendarRange.YEAR_TO_DATE -> today.minusYears(1)..today
-            // MTD is the complete calendar month containing today.
-            CalendarRange.MONTH_TO_DATE -> {
-                val first = today.withDayOfMonth(1)
-                first..first.with(TemporalAdjusters.lastDayOfMonth())
-            }
+            // MTD is the rolling 31-day window ending today (including today).
+            CalendarRange.MONTH_TO_DATE -> today.minusDays(30)..today
             CalendarRange.CURRENT_MONTH -> {
                 val first = today.withDayOfMonth(1)
                 first..first.with(TemporalAdjusters.lastDayOfMonth())

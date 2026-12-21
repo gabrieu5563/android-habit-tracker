@@ -33,6 +33,27 @@ class CalendarCalculatorTest {
     )
 
     @Test
+    fun `month to date covers the past 31 days including today`() {
+        val today = LocalDate.of(2026, 12, 19)
+
+        val range = CalendarCalculator.rangeFor(CalendarRange.MONTH_TO_DATE, today)
+
+        assertEquals(LocalDate.of(2026, 11, 19), range.start)
+        assertEquals(today, range.endInclusive)
+        assertEquals(31, java.time.temporal.ChronoUnit.DAYS.between(range.start, range.endInclusive).toInt() + 1)
+    }
+
+    @Test
+    fun `current month covers the complete calendar month`() {
+        val today = LocalDate.of(2026, 12, 19)
+
+        val range = CalendarCalculator.rangeFor(CalendarRange.CURRENT_MONTH, today)
+
+        assertEquals(LocalDate.of(2026, 12, 1), range.start)
+        assertEquals(LocalDate.of(2026, 12, 31), range.endInclusive)
+    }
+
+    @Test
     fun `backfilled responses before tracker creation are included`() {
         val historicalDate = createdOn.minusDays(2)
         val responses = listOf(
