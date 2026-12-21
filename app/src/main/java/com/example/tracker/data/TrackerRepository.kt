@@ -4,6 +4,7 @@ import com.example.tracker.model.DailyResponse
 import com.example.tracker.model.Response
 import com.example.tracker.model.TrackerSettings
 import com.example.tracker.model.TrackerWithResponses
+import com.example.tracker.logic.ResponseDateCalculator
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import java.time.LocalDate
@@ -39,6 +40,7 @@ class TrackerRepository(private val database: TrackerDatabase) {
                 threshold3Days = clean.threshold3Days,
                 binaryThresholdDays = clean.binaryThresholdDays,
                 daysSinceText = clean.daysSinceText,
+                respondOnFollowingDay = clean.respondOnFollowingDay,
                 displayOrder = dao.countTrackers(),
                 createdOnEpochDay = LocalDate.now().toEpochDay()
             )
@@ -62,7 +64,8 @@ class TrackerRepository(private val database: TrackerDatabase) {
                 threshold2Days = clean.threshold2Days,
                 threshold3Days = clean.threshold3Days,
                 binaryThresholdDays = clean.binaryThresholdDays,
-                daysSinceText = clean.daysSinceText
+                daysSinceText = clean.daysSinceText,
+                respondOnFollowingDay = clean.respondOnFollowingDay
             )
         )
     }
@@ -73,14 +76,25 @@ class TrackerRepository(private val database: TrackerDatabase) {
         database.compactAfterTrackerDeletion()
     }
 
-    suspend fun recordResponse(trackerId: Long, date: LocalDate, response: Response) {
+    /**
+     * Records a response and returns the date actually written. Only an entry for the
+     * current day is shifted; explicitly selected historical dates remain unchanged.
+     */
+    suspend fun recordResponse(trackerId: Long, date: LocalDate, response: Response): LocalDate {
+        val tracker = dao.getTrackerById(trackerId)
+        val savedDate = ResponseDateCalculator.forManualEntry(
+            selectedDate = date,
+            today = LocalDate.now(),
+            respondOnFollowingDay = tracker?.respondOnFollowingDay == true
+        )
         dao.saveDailyResponse(
             DailyResponseEntity(
                 trackerId = trackerId,
-                dateEpochDay = date.toEpochDay(),
+                dateEpochDay = savedDate.toEpochDay(),
                 response = response.name
             )
         )
+        return savedDate
     }
 
     suspend fun clearResponse(trackerId: Long, date: LocalDate) {

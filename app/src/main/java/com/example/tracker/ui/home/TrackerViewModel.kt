@@ -38,6 +38,8 @@ class TrackerViewModel(
     fun updateTracker(trackerId: Long, settings: TrackerSettings) {
         viewModelScope.launch {
             repository.updateTracker(trackerId, settings)
+            // Remove any reminder created with the previous response-date setting.
+            notificationScheduler.cancelVisibleNotification(trackerId)
             if (settings.notificationEnabled) {
                 notificationScheduler.scheduleEnabledTracker(trackerId)
             } else {

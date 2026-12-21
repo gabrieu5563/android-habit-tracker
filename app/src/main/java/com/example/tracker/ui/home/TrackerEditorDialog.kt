@@ -59,6 +59,9 @@ fun TrackerEditorDialog(
     var mode by remember(tracker?.id) { mutableStateOf(initial?.mode ?: CalendarMode.GRADIENT) }
     var polarity by remember(tracker?.id) { mutableStateOf(initial?.polarity ?: TrackerPolarity.NEGATIVE) }
     var notificationEnabled by remember(tracker?.id) { mutableStateOf(initial?.notificationEnabled ?: true) }
+    var respondOnFollowingDay by remember(tracker?.id) {
+        mutableStateOf(initial?.respondOnFollowingDay ?: false)
+    }
     var notificationHour by remember(tracker?.id) { mutableStateOf(initial?.notificationHour ?: 20) }
     var notificationMinute by remember(tracker?.id) { mutableStateOf(initial?.notificationMinute ?: 0) }
     var threshold1 by remember(tracker?.id) { mutableStateOf((initial?.threshold1Days ?: 1).toString()) }
@@ -190,9 +193,32 @@ fun TrackerEditorDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
+                        Text("Respond on the following day", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            "A response entered today will be saved to yesterday. Older dates you edit manually are not shifted.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = respondOnFollowingDay,
+                        onCheckedChange = { respondOnFollowingDay = it }
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text("Daily notification", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            "Ask for a response once per day, unless this tracker already has an answer for today.",
+                            if (respondOnFollowingDay) {
+                                "Ask once per day, unless yesterday already has an answer."
+                            } else {
+                                "Ask for a response once per day, unless this tracker already has an answer for today."
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -252,7 +278,8 @@ fun TrackerEditorDialog(
                             threshold2Days = t2 ?: 7,
                             threshold3Days = t3 ?: 30,
                             binaryThresholdDays = 0,
-                            daysSinceText = daysSinceText.trim()
+                            daysSinceText = daysSinceText.trim(),
+                            respondOnFollowingDay = respondOnFollowingDay
                         )
                     )
                 },

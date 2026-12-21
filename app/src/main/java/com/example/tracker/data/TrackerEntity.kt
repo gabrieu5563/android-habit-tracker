@@ -27,7 +27,9 @@ data class TrackerEntity(
     val threshold3Days: Int = 30,
     val binaryThresholdDays: Int = 0,
     @ColumnInfo(defaultValue = "'last tracked response'")
-    val daysSinceText: String = "last tracked response"
+    val daysSinceText: String = "last tracked response",
+    @ColumnInfo(defaultValue = "0")
+    val respondOnFollowingDay: Boolean = false
 )
 
 fun TrackerEntity.toModel(): Tracker = Tracker(
@@ -47,5 +49,6 @@ fun TrackerEntity.toModel(): Tracker = Tracker(
     threshold2Days = threshold2Days,
     threshold3Days = threshold3Days,
     binaryThresholdDays = binaryThresholdDays,
-    daysSinceText = daysSinceText.trim().ifBlank { Tracker.DEFAULT_DAYS_SINCE_TEXT }
+    daysSinceText = daysSinceText.trim().ifBlank { Tracker.DEFAULT_DAYS_SINCE_TEXT },
+    respondOnFollowingDay = respondOnFollowingDay
 )

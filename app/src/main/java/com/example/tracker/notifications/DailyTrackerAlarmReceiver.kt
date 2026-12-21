@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.example.tracker.data.TrackerDatabase
+import com.example.tracker.logic.ResponseDateCalculator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -24,10 +25,14 @@ class DailyTrackerAlarmReceiver : BroadcastReceiver() {
                 if (!tracker.notificationEnabled) return@launch
 
                 val today = LocalDate.now()
-                val alreadyAnswered = dao.getDailyResponse(trackerId, today.toEpochDay()) != null
+                val responseDate = ResponseDateCalculator.forDailyReminder(
+                    today = today,
+                    respondOnFollowingDay = tracker.respondOnFollowingDay
+                )
+                val alreadyAnswered = dao.getDailyResponse(trackerId, responseDate.toEpochDay()) != null
                 val scheduler = TrackerNotificationScheduler(appContext)
                 if (!alreadyAnswered) {
-                    TrackerNotificationPublisher.show(appContext, tracker, today)
+                    TrackerNotificationPublisher.show(appContext, tracker, responseDate)
                 } else {
                     // Also clear any notification left over from a previous day.
                     scheduler.cancelVisibleNotification(trackerId)

@@ -46,7 +46,13 @@ object TrackerNotificationPublisher {
         val notification = Notification.Builder(context, TrackerNotificationScheduler.CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(tracker.name)
-            .setContentText("Record today's response")
+            .setContentText(
+                if (date == LocalDate.now().minusDays(1)) {
+                    "Record yesterday's response"
+                } else {
+                    "Record today's response"
+                }
+            )
             .setCategory(Notification.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(contentIntent)

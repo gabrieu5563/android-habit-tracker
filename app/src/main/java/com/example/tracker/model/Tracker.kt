@@ -44,7 +44,9 @@ data class Tracker(
     val threshold3Days: Int,
     val binaryThresholdDays: Int,
     /** User-provided phrase shown after "days since" on the tracker card. */
-    val daysSinceText: String = DEFAULT_DAYS_SINCE_TEXT
+    val daysSinceText: String = DEFAULT_DAYS_SINCE_TEXT,
+    /** When enabled, a response entered for today is stored against yesterday. */
+    val respondOnFollowingDay: Boolean = false
 ) {
     companion object {
         const val DEFAULT_DAYS_SINCE_TEXT = "last tracked response"
