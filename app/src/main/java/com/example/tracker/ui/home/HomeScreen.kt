@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -80,7 +80,11 @@ fun HomeScreen(
                         contentPadding = PaddingValues(bottom = 88.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        items(2, key = { it }) { LoadingTrackerCard() }
+                        items(
+                            count = 2,
+                            key = { it },
+                            contentType = { "loading" }
+                        ) { LoadingTrackerCard() }
                     }
                 }
 
@@ -94,8 +98,11 @@ fun HomeScreen(
                         contentPadding = PaddingValues(bottom = 88.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        items(trackers, key = { it.tracker.id }) { item ->
-                            val index = trackers.indexOfFirst { it.tracker.id == item.tracker.id }
+                        itemsIndexed(
+                            items = trackers,
+                            key = { _, item -> item.tracker.id },
+                            contentType = { _, _ -> "tracker" }
+                        ) { index, item ->
                             TrackerCard(
                                 tracker = item.tracker,
                                 responses = item.responses,
